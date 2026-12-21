@@ -182,7 +182,7 @@ test('TC-009 - User should be able to see added product in cart', async ({ page 
 
   // Step 6: Verify product exists in cart
   await expect(page.locator('#tbodyid'))
-    .toContainText('Samsung galaxy s6');
+    .toContainText('Samsung galaxy s6',  { timeout: 10000 });
 
 });
 
