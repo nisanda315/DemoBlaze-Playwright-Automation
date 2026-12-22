@@ -55,20 +55,28 @@ test('TC-010 - User should be able to remove product from cart', async ({ page }
 
 test('TC-012 - User should be able to see the correct total price in cart', async ({ page }) => {
 
-  // Step 1, 2, & 3: Select product and add to cart
-  const { dialogMessage } = await addProductToCart(page, product.name);
-  expect(dialogMessage).toBe('Product added');
+  const firstProduct = 'Samsung galaxy s6'; // $360
+  const secondProduct = 'Nokia lumia 1520'; // $820
+  const expectedTotal = String(360 + 820); // '1180'
 
-  // Step 4: Open Cart page
+  // Step 1: Add first product to cart
+  const res1 = await addProductToCart(page, firstProduct);
+  expect(res1.dialogMessage).toBe('Product added');
+
+  // Step 2: Navigate back to homepage and add second product
+  await openHomepage(page);
+  const res2 = await addProductToCart(page, secondProduct);
+  expect(res2.dialogMessage).toBe('Product added');
+
+  // Step 3: Open Cart page
   await openCart(page);
 
-  // Step 5: Verify product exists in cart
-  await expect(page.locator('#tbodyid'))
-    .toContainText(product.name);
+  // Step 4: Verify products exist in cart
+  await expect(page.locator('#tbodyid')).toContainText(firstProduct);
+  await expect(page.locator('#tbodyid')).toContainText(secondProduct);
 
-  // Step 6: Verify total price
-  await expect(page.locator('#totalp'))
-    .toHaveText(product.price);
+  // Step 5: Verify total price displays calculated sum of both products
+  await expect(page.locator('#totalp')).toHaveText(expectedTotal);
 
 });
 
@@ -173,26 +181,5 @@ test('TC-033 - Open Empty Cart', async ({ page }) => {
 
   // Step 3: Verify total price is empty
   await expect(page.locator('#totalp')).toHaveText('');
-
-});
-
-test('TC-034 - Verify Total Price with Multiple Products', async ({ page }) => {
-
-  const product1Price = 360; // Samsung galaxy s6
-  const product2Price = 820; // Nokia lumia 1520
-  const expectedTotal = String(product1Price + product2Price); // 1180
-
-  // Step 1: Add product 1 ($360)
-  await addProductToCart(page, 'Samsung galaxy s6');
-
-  // Step 2: Add product 2 ($820)
-  await openHomepage(page);
-  await addProductToCart(page, 'Nokia lumia 1520');
-
-  // Step 3: Open cart page
-  await openCart(page);
-
-  // Step 4: Verify calculated total price equals sum of added products
-  await expect(page.locator('#totalp')).toHaveText(expectedTotal);
 
 });

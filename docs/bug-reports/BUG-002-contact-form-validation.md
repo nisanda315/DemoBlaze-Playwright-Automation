@@ -93,6 +93,13 @@ Inspection of the DOM input markup shows that the email input uses `type="text"`
 ### C. Automated Test Results (`tests/contact.spec.js`)
 Execution of **TC-043** and **TC-044** confirmed that clicking **Send message** in both scenarios triggers `alert("Thanks for the message!!")` without network traffic or form rejection.
 
+### D. Captured Verified Evidence Files
+- **Empty Contact Modal Screenshot:** [contact-empty-form-verified.png](../../test-evidence/BUG-002/contact-empty-form-verified.png)
+- **Empty Form Submission Result Log:** [contact-empty-submission-verified.txt](../../test-evidence/BUG-002/contact-empty-submission-verified.txt)
+- **Invalid Email Contact Modal Screenshot:** [contact-invalid-email-form-verified.png](../../test-evidence/BUG-002/contact-invalid-email-form-verified.png)
+- **Invalid Email Submission Result Log:** [contact-invalid-email-submission-verified.txt](../../test-evidence/BUG-002/contact-invalid-email-submission-verified.txt)
+- **Playwright Trace Archive:** [contact-empty-submission-trace.zip](../../test-evidence/BUG-002/contact-empty-submission-trace.zip)
+
 ---
 
 ## 8. Impact

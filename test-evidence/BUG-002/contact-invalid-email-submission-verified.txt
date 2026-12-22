@@ -1,0 +1,7 @@
+Scenario 3: Invalid Email Contact Form Submission
+Input Email: "invalidemail"
+Observed Alert Message: "Thanks for the message!!"
+Modal State Before Submit: Open (#exampleModal)
+Modal State After Alert: Closed
+Network Activity: None (0 POST requests dispatched)
+Date Observed: 2026-12-22T07:07:48.507Z

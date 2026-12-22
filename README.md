@@ -3,459 +3,235 @@
 
 ## 1. Project Overview
 
-This project contains automated testing for the DemoBlaze website using Playwright.
+This repository contains an end-to-end (E2E) automated testing suite for the [DemoBlaze](https://www.demoblaze.com/) e-commerce web application built using **Microsoft Playwright**.
 
-The purpose of this project is to learn and practice automation testing, including:
-- Setting up Playwright.
-- Creating and running automated test cases.
-- Applying automation testing best practices.
-- Generating and reviewing test reports.
+The automation test suite covers 48 comprehensive test cases verifying homepage navigation, user authentication, product details, cart management, checkout workflows, user sign-up, contact modal messaging, and about us media playback.
 
-**Website Under Test:** https://www.demoblaze.com/
+- **Website Under Test:** [https://www.demoblaze.com/](https://www.demoblaze.com/)
+- **Testing Framework:** Playwright (`@playwright/test` v1.66.1)
+- **Language & Runtime:** JavaScript (Node.js)
+- **Module System:** CommonJS
+- **Browser Engine:** Chromium (Desktop Chrome)
 
-**Testing Tool:** Playwright
+---
 
-**Programming Language:** JavaScript
+## 2. Tools and Technologies
 
-**Browser:** Chromium
+- **Node.js** — JavaScript runtime environment
+- **Playwright** — End-to-end web browser automation testing framework
+- **dotenv** — Zero-dependency module that loads environment variables from `.env`
+- **Git & GitHub** — Version control and repository hosting
 
+---
 
-## 2. Introduction to Playwright
+## 3. Prerequisites
 
-Playwright is an open-source automation testing framework developed by Microsoft. It is used to automate web browsers and test web applications.
+Before cloning and running this project, ensure you have the following installed on your machine:
 
-Playwright supports three major browser engines:
-- Chromium
-- Firefox
-- WebKit
+- **Node.js** (v18.0.0 or higher recommended). Verify with:
+  ```bash
+  node -v
+  ```
+- **npm** (Node Package Manager, v9.0.0 or higher). Verify with:
+  ```bash
+  npm -v
+  ```
+- **Git**. Verify with:
+  ```bash
+  git --version
+  ```
 
-### Why Use Playwright?
+---
 
-Some advantages of Playwright include:
-- Supports multiple browsers.
-- Provides automatic waiting for elements.
-- Supports different types of locators.
-- Provides built-in assertions.
-- Generates HTML test reports.
-- Supports screenshots and traces for debugging.
+## 4. Clone Repository
 
-### How Playwright Works
-
-The basic workflow of Playwright automation testing is:
-
-1. Write test cases using JavaScript.
-2. Playwright opens the selected browser.
-3. Playwright interacts with website elements.
-4. Assertions verify whether the actual results match the expected results.
-5. Playwright generates a test report.
-
-
-
-## 3. Setup and Installation
-
-### Install Playwright
-
-To install Playwright in a new project, run:
+Clone the repository to your local machine and navigate into the project directory:
 
 ```bash
-npm init playwright@latest
+git clone https://github.com/nisanda315/DemoBlaze-Playwright-Automation.git
+cd DemoBlaze-Playwright-Automation
 ```
 
-When prompted, choose or confirm the following options:
+---
 
-- TypeScript or JavaScript (choose JavaScript for this project).
-- Tests folder name (default: `tests`).
-- Add a GitHub Actions workflow (optional).
-- Install Playwright browsers (choose yes).
+## 5. Install Dependencies
 
-The installation process will create the necessary Playwright configuration and test files.
+Install all required Node.js package dependencies (including `@playwright/test` and `dotenv`):
 
-### Running Tests
+```bash
+npm install
+```
 
-To run all Playwright tests, use:
+---
+
+## 6. Install Playwright Browser
+
+Install the Playwright browser binaries required for test execution:
+
+```bash
+npx playwright install chromium
+```
+
+*(Optionally, run `npx playwright install` to install all browsers: Chromium, Firefox, and WebKit).*
+
+---
+
+## 7. Environment Variables
+
+Authentication tests require login credentials loaded securely from environment variables.
+
+### Setting Up Environment Variables
+
+1. Copy the template file `.env.example` to create your local `.env` file:
+   ```bash
+   cp .env.example .env
+   ```
+2. Open `.env` and fill in your test account credentials:
+   ```ini
+   TEST_USERNAME=your_test_username
+   TEST_PASSWORD=your_test_password
+   ```
+
+### Environment Security Rules
+
+- **`.env` is ignored by Git:** The `.env` file contains local secrets and is listed in `.gitignore`. It must **never** be committed to version control.
+- **`.env.example` is trackable:** The `.env.example` file is tracked in GitHub as a safe template containing empty placeholders (`TEST_USERNAME=` and `TEST_PASSWORD=`).
+
+---
+
+## 8. Project Folder Structure
+
+```text
+DemoBlaze-Playwright-Automation/
+├── .env.example                   # Environment variables template (tracked)
+├── .gitignore                     # Git ignore rules (ignores .env, test-results, etc.)
+├── package.json                   # Project dependencies and package metadata
+├── package-lock.json              # Dependency lockfile
+├── playwright.config.js           # Playwright framework configuration
+├── README.md                      # Project documentation
+├── docs/
+│   └── bug-reports/
+│       ├── BUG-001-pagination-previous.md      # Bug report for TC-018
+│       └── BUG-002-contact-form-validation.md  # Bug report for TC-043/TC-044
+├── test-evidence/
+│   ├── playwright-ui-testing-final-compressed.mp4  # Final compressed demonstration video
+│   └── BUG-001/
+│       ├── pagination-api-response.md          # Confirmed API evidence log
+│       ├── pagination-failure.png             # Failure screenshot
+│       └── pagination-trace.zip               # Playwright trace file
+└── tests/
+    ├── about-us.spec.js           # TC-046 – TC-049 (About Us modal & navigation)
+    ├── auth.spec.js              # TC-002 – TC-006 (Login & logout workflows)
+    ├── cart.spec.js              # TC-008..010, TC-012, TC-030..033 (Shopping cart)
+    ├── checkout.spec.js          # TC-011, TC-035 – TC-040 (Place order & checkout)
+    ├── contact.spec.js           # TC-041 – TC-045 (Contact modal & messaging)
+    ├── homepage.spec.js          # TC-001, TC-013 – TC-020 (Catalog, categories, carousel)
+    ├── product.spec.js           # TC-007, TC-027 – TC-029 (Product details & images)
+    ├── signup.spec.js            # TC-021 – TC-026 (User registration modal)
+    ├── fixtures/
+    │   └── test-data.js          # Centralized test data module
+    └── helpers/
+        └── test-helpers.js       # Reusable test interaction helpers
+```
+
+---
+
+## 9. Test Execution Commands
+
+### Run Full Test Suite
+Run all 48 test cases sequentially:
+
+```bash
+npx playwright test --workers=1
+```
+
+### Run Tests in Parallel
+Run tests using multiple worker processes:
 
 ```bash
 npx playwright test
 ```
 
-Additional commands:
+### Run Specific Test Spec File
+Run tests from a single spec file:
 
-- See the browser window while tests are running:
+```bash
+# Run Authentication tests
+npx playwright test tests/auth.spec.js
+
+# Run Cart tests
+npx playwright test tests/cart.spec.js
+
+# Run Checkout tests
+npx playwright test tests/checkout.spec.js
+```
+
+### Run Tests in Headed Mode
+Observe browser actions visually while running tests:
 
 ```bash
 npx playwright test --headed
 ```
 
-- Run tests in a specific browser:
-
-```bash
-npx playwright test --project=chromium
-```
-
-- Run a single test file:
-
-```bash
-npx playwright test tests/homepage.spec.js
-```
-
-- Open Playwright UI Mode:
+### Run Tests in UI Mode
+Launch Playwright Interactive UI Mode for visual step-by-step debugging:
 
 ```bash
 npx playwright test --ui
 ```
 
-- Open the HTML test report:
+---
+
+## 10. HTML Test Report
+
+After test execution, Playwright generates a rich HTML test report.
+
+To view the generated test report in your default browser, run:
 
 ```bash
 npx playwright show-report
 ```
 
+The HTML report provides:
+- Visual summary of passed, failed, and skipped test cases.
+- Step-by-step trace timeline and video playback for failed tests.
+- Screenshots captured on assertion failures.
 
+---
 
-## 4. Project Structure
+## 11. Test Coverage Summary
 
-The project has the following structure:
+The project consists of **48 test cases** categorized across 8 feature spec files:
 
-```text
-DemoBlaze_playwright_automate/
-│
-├── node_modules/
-│
-├── tests/
-│   ├── example.spec.js
-│   └── homepage.spec.js
-│
-├── playwright-report/
-│
-├── test-results/
-├── test-evidance/
-│
-├── package.json
-├── package-lock.json
-└── playwright.config.js
-```
+| Spec File | Test Cases Included | Scenario Coverage |
+| :--- | :--- | :--- |
+| [`tests/homepage.spec.js`](./tests/homepage.spec.js) | **TC-001, TC-013 – TC-020** *(9 tests)* | Homepage loading, navbar links, category filtering (Phones, Laptops, Monitors), pagination, and carousel controls. |
+| [`tests/auth.spec.js`](./tests/auth.spec.js) | **TC-002 – TC-006** *(5 tests)* | Login modal opening, valid login, invalid password login, empty credentials login, and user logout. |
+| [`tests/product.spec.js`](./tests/product.spec.js) | **TC-007, TC-027 – TC-029** *(4 tests)* | Product detail viewing, detailed product info, product image visibility & rendering, and adding cross-category products. |
+| [`tests/cart.spec.js`](./tests/cart.spec.js) | **TC-008–010, TC-012, TC-030–033** *(8 tests)* | Add to cart, view cart items, delete cart items, multi-product total price calculation, duplicate product addition, empty cart verification. |
+| [`tests/checkout.spec.js`](./tests/checkout.spec.js) | **TC-011, TC-035 – TC-040** *(7 tests)* | Place order modal, valid checkout completion, empty field submission validation, long text input, modal dismissal. |
+| [`tests/signup.spec.js`](./tests/signup.spec.js) | **TC-021 – TC-026** *(6 tests)* | Sign up modal opening, valid registration, duplicate username validation, empty submission validation, username-only submission, modal dismissal. |
+| [`tests/contact.spec.js`](./tests/contact.spec.js) | **TC-041 – TC-045** *(5 tests)* | Contact modal opening, valid message submission, empty form submission, invalid email submission, modal dismissal. |
+| [`tests/about-us.spec.js`](./tests/about-us.spec.js) | **TC-046 – TC-049** *(4 tests)* | About us modal opening, video player container & poster visibility, modal dismissal, return to home navigation. |
 
-### File and Folder Descriptions
+### Regression Suite Status
 
-| File / Folder | Description |
-|---|---|
-| `node_modules/` | Contains installed dependencies and packages. |
-| `tests/` | Stores Playwright test files. |
-| `example.spec.js` | Default example test file generated by Playwright. |
-| `homepage.spec.js` | Contains automated test cases for the DemoBlaze website. |
-| `playwright-report/` | Stores the generated HTML test report. |
-| `test-results/` | Stores test execution results and related artifacts. |
-| `package.json` | Contains project information, dependencies, and scripts. |
-| `package-lock.json` | Records the exact versions of installed dependencies. |
-| `playwright.config.js` | Contains Playwright test configuration, such as browser, reporter, and test settings. |
+- **Total Registered Tests:** 48
+- **Passed:** 47
+- **Failed:** 1 (**TC-018** in `tests/homepage.spec.js`)
+- **Known Application Defect:** **TC-018** fails due to an observed backend defect in DemoBlaze's previous-page pagination logic (documented under **BUG-001**). The test assertion intentionally remains unweakened to accurately track this application bug.
 
+---
 
+## 12. Bug Reports and Evidence
 
-## 5. Best Practices in Playwright
+Detailed documentation for defects discovered during automated test execution is maintained under [`docs/bug-reports/`](./docs/bug-reports/):
 
-Best practices are recommended practices for writing reliable, readable, and maintainable automated tests.
+- **[BUG-001: Previous Pagination Displays an Incorrect Product List](./docs/bug-reports/BUG-001-pagination-previous.md)**
+  - **Related Test:** TC-018 (`tests/homepage.spec.js`)
+  - **Issue:** Navigating Next then Previous on the product catalog drops `Samsung galaxy s6` and includes `Apple monitor 24` upon returning to Page 1.
+  - **Evidence:** Failure screenshot, trace archive, and API response logs are stored in [`test-evidence/BUG-001/`](./test-evidence/BUG-001/).
 
-### 1. Use Reliable Locators
-
-Use Playwright's recommended locators to identify elements on a webpage.
-
-Examples:
-
-```javascript
-// Using getByRole
-await page.getByRole('button', { name: 'Login' }).click();
-
-// Using getByText
-await page.getByText('Welcome').click();
-
-// Using getByPlaceholder
-await page.getByPlaceholder('Username').fill('testuser');
-
-// Using CSS Selector
-await page.locator('#login2').click();
-```
-
-### 2. Use Web-First Assertions
-
-Use Playwright assertions to verify expected results.
-
-Examples:
-
-```javascript
-await expect(page).toHaveURL(/demoblaze/);
-await expect(page.locator('#tbodyid')).toBeVisible();
-await expect(page.locator('#tbodyid')).toContainText('Samsung galaxy s6');
-```
-
-Assertions automatically wait for the expected condition until it succeeds or times out.
-
-### 3. Keep Tests Independent
-
-Each test should be able to run independently without depending on the result of another test.
-
-This makes tests more reliable and easier to debug.
-
-### 4. Organize Tests Properly
-
-Use descriptive test names so the purpose of each test is easy to understand.
-
-Example:
-
-```javascript
-test('TC-001 - User should be able to open Demoblaze homepage', async ({ page }) => {
-    // Test steps
-});
-```
-
-Tests can also be grouped using `test.describe()`.
-
-### 5. Avoid Hard Waits
-
-Avoid using fixed time delays such as:
-
-```javascript
-await page.waitForTimeout(5000);
-```
-
-Instead, use Playwright's auto-waiting features and web-first assertions whenever possible.
-
-### 6. Use Meaningful Assertions
-
-Assertions should verify the actual expected behavior of the application, not just whether an action was performed.
-
-For example, after clicking the Login button, verify that the user is successfully logged in.
-
-
-
-## 6. Automation Testing Components
-
-Playwright consists of several important components that work together to execute automated tests.
-
-### 1. Test Runner
-
-Test Runner is responsible for executing and managing test cases.
-
-Example:
-
-```javascript
-import { test, expect } from '@playwright/test';
-
-test('User should be able to open homepage', async ({ page }) => {
-    await page.goto('https://www.demoblaze.com/');
-});
-```
-
-- `test()` defines a test case.
-- `expect()` is used to verify the expected result.
-
-### 2. Browser
-
-Browser represents the web browser controlled by Playwright.
-
-Playwright supports:
-- Chromium
-- Firefox
-- WebKit
-
-### 3. Page
-
-Page represents a single browser tab or page.
-
-Example:
-
-```javascript
-await page.goto('https://www.demoblaze.com/');
-```
-
-The `page` object is used to navigate and interact with a webpage.
-
-### 4. Locator
-
-Locator is used to find and identify elements on a webpage.
-
-Example:
-
-```javascript
-page.locator('#login2');
-page.getByRole('button', { name: 'Login' });
-```
-
-### 5. Actions
-
-Actions are commands used to interact with webpage elements.
-
-Examples:
-
-```javascript
-await page.click('#login2');
-await page.fill('#loginusername', 'testuser');
-await page.locator('#loginpassword').fill('password123');
-```
-
-Common actions include:
-- `click()`
-- `fill()`
-- `check()`
-- `selectOption()`
-- `hover()`
-
-### 6. Assertions
-
-Assertions are used to verify whether the actual result matches the expected result.
-
-Example:
-
-```javascript
-await expect(page.locator('#tbodyid')).toBeVisible();
-```
-
-Common assertions include:
-- `toBeVisible()`
-- `toBeHidden()`
-- `toHaveText()`
-- `toContainText()`
-- `toHaveURL()`
-- `toHaveValue()`
-
-### 7. Fixtures
-
-Fixtures provide the resources needed by a test.
-
-Common Playwright fixtures:
-- `page`: provides a browser page.
-- `browser`: provides a browser instance.
-- `context`: provides an isolated browser context.
-
-Example:
-
-```javascript
-test('Example test', async ({ page }) => {
-    await page.goto('https://www.demoblaze.com/');
-});
-```
-
-### 8. Hooks
-
-Hooks are used to run setup or cleanup actions at specific stages of testing.
-
-Common hooks:
-- `beforeEach()`: runs before each test.
-- `afterEach()`: runs after each test.
-- `beforeAll()`: runs once before all tests in a group.
-- `afterAll()`: runs once after all tests in a group.
-
-### 9. Configuration
-
-Configuration defines how Playwright tests are executed.
-
-The configuration is stored in `playwright.config.js`.
-
-Examples of configuration:
-- Test directory.
-- Browser project.
-- Number of workers.
-- Reporter.
-- Screenshot settings.
-- Trace settings.
-
-
-## 7. Testing Reporting
-
-Testing reporting is the process of documenting and presenting the results of test execution.
-
-A test report helps QA engineers understand which test cases passed, failed, or were skipped.
-
-### 1. Types of Test Results
-
-Playwright provides several test result statuses:
-
-- **Passed:** The test executed successfully and all assertions passed.
-- **Failed:** The test did not meet the expected result or encountered an error.
-- **Skipped:** The test was not executed because it was skipped.
-
-### 2. HTML Report
-
-Playwright provides an HTML Reporter to display test execution results in a visual format.
-
-To configure the HTML Reporter, add the following configuration to `playwright.config.js`:
-
-```javascript
-reporter: 'html',
-```
-
-To open the HTML Report, run:
-
-```bash
-npx playwright show-report
-```
-
-The HTML Report provides information such as:
-- Total number of tests.
-- Passed, failed, and skipped tests.
-- Test execution duration.
-- Test case details.
-- Error messages and debugging information.
-- Screenshots and traces when available.
-
-### 3. Screenshots and Traces
-
-Playwright can capture screenshots and traces to help investigate test failures.
-
-Example configuration:
-
-```javascript
-use: {
-    screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
-},
-```
-
-- `screenshot: 'only-on-failure'` captures screenshots when a test fails.
-- `trace: 'retain-on-failure'` retains trace information for failed tests.
-
-### 4. Test Execution Report
-
-The following are the results from the DemoBlaze automation testing execution:
-
-| Test Result | Total |
-|---|---:|
-| Passed | 12 |
-| Failed | 0 |
-| Skipped | 0 |
-| Total Tests | 12 |
-
-**Execution Duration:** 46 seconds
-
-**Browser:** Chromium
-
-**Overall Result:** All 12 test cases passed successfully in this execution.
-
-
-## 8. Test Cases
-
-This project contains 12 automated test cases to verify the functionality of the DemoBlaze website.
-
-| Test Case ID | Test Scenario |
-|---|---|
-| TC-001 | User should be able to open DemoBlaze homepage |
-| TC-002 | User should be able to open Login modal |
-| TC-003 | User should be able to login with valid credentials |
-| TC-004 | User should not be able to login with invalid credentials |
-| TC-005 | User should not be able to login with empty credentials |
-| TC-006 | User should be able to logout |
-| TC-007 | User should be able to view product details |
-| TC-008 | User should be able to add product to cart |
-| TC-009 | User should be able to see added product in cart |
-| TC-010 | User should be able to remove product from cart |
-| TC-011 | User should be able to complete a purchase |
-| TC-012 | User should be able to see the correct total price in cart |
-
-### Test Execution
-
-To execute the DemoBlaze test cases, run:
-
-```bash
-npx playwright test tests/homepage.spec.js
-```
-
-This command runs all 12 test cases inside `homepage.spec.js`.
+- **[BUG-002: Contact Form Accepts Empty Submissions and Invalid Email Formats](./docs/bug-reports/BUG-002-contact-form-validation.md)**
+  - **Related Tests:** TC-043, TC-044 (`tests/contact.spec.js`)
+  - **Issue:** Submitting blank input fields or an invalid email string displays `Thanks for the message!!` without client validation or backend network submission.
