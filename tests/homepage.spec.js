@@ -1,10 +1,12 @@
 
-import { test, expect } from '@playwright/test';
+const { test, expect } = require('@playwright/test');
+const { openHomepage, login, addProductToCart, openCart } = require('./helpers/test-helpers');
+const { validUser, invalidUser, product, customerInfo } = require('./fixtures/test-data');
 
 test('TC-001 - User should be able to open Demoblaze homepage', async ({ page }) => {
 
   // Step 1: Navigate to homepage
-await page.goto('/');
+  await openHomepage(page);
 
   // Step 2: Verify page title
   await expect(page).toHaveTitle(/STORE/);
@@ -20,7 +22,7 @@ await page.goto('/');
 test('TC-002 - User should be able to open Login modal', async ({ page }) => {
 
   // Step 1: Open Demoblaze homepage
-  await page.goto('/');
+  await openHomepage(page);
 
   // Step 2: Click Login button
   await page.getByRole('link', { name: 'Log in' }).click();
@@ -33,45 +35,31 @@ test('TC-002 - User should be able to open Login modal', async ({ page }) => {
 test('TC-003 - User should be able to login with valid credentials', async ({ page }) => {
 
   // Step 1: Open Demoblaze homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Open Login modal
-  await page.getByRole('link', { name: 'Log in' }).click();
+  // Step 2: Login with valid credentials
+  await login(page, validUser.username, validUser.password);
 
-  // Step 3: Enter valid username and password
-  await page.locator('#loginusername').fill('noytest');
-  await page.locator('#loginpassword').fill('noytest123');
-
-  // Step 4: Click Login
-  await page.locator('#logInModal button').filter({ hasText: 'Log in' }).click();
-
-  // Step 5: Verify successful login
-  await expect(page.locator('#nameofuser')).toContainText('Welcome noytest');
+  // Step 3: Verify successful login
+  await expect(page.locator('#nameofuser')).toContainText(`Welcome ${validUser.username}`);
 
 });
 
 test('TC-004 - User should not be able to login with invalid credentials', async ({ page }) => {
 
   // Step 1: Open Demoblaze homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Open Login modal
-  await page.getByRole('link', { name: 'Log in' }).click();
-
-  // Step 3: Enter invalid credentials
-  await page.locator('#loginusername').fill('noytest');
-  await page.locator('#loginpassword').fill('wrongpassword123');
-
-  // Step 4: Handle JavaScript alert
+  // Step 2: Handle JavaScript alert
   page.once('dialog', async dialog => {
     console.log('Login error message:', dialog.message());
     await dialog.accept();
   });
 
-  // Step 5: Click Login
-  await page.locator('#logInModal button').filter({ hasText: 'Log in' }).click();
+  // Step 3: Enter invalid credentials and submit login
+  await login(page, invalidUser.username, invalidUser.password);
 
-  // Step 6: Verify user is not logged in
+  // Step 4: Verify user is not logged in
   await expect(page.locator('#nameofuser')).not.toBeVisible();
 
 });
@@ -79,21 +67,18 @@ test('TC-004 - User should not be able to login with invalid credentials', async
 test('TC-005 - User should not be able to login with empty credentials', async ({ page }) => {
 
   // Step 1: Open Demoblaze homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Open Login modal
-  await page.getByRole('link', { name: 'Log in' }).click();
-
-  // Step 3: Listen for JavaScript alert
+  // Step 2: Listen for JavaScript alert
   page.once('dialog', async dialog => {
     console.log('Validation message:', dialog.message());
     await dialog.accept();
   });
 
-  // Step 4: Click Login without entering credentials
-  await page.locator('#logInModal button').filter({ hasText: 'Log in' }).click();
+  // Step 3: Click Login without entering credentials
+  await login(page, '', '');
 
-  // Step 5: Verify user is not logged in
+  // Step 4: Verify user is not logged in
   await expect(page.locator('#nameofuser')).not.toBeVisible();
 
 });
@@ -101,18 +86,13 @@ test('TC-005 - User should not be able to login with empty credentials', async (
 test('TC-006 - User should be able to logout', async ({ page }) => {
 
   // Step 1: Open Demoblaze homepage
-  await page.goto('/');
+  await openHomepage(page);
 
   // Step 2: Login with valid credentials
-  await page.getByRole('link', { name: 'Log in' }).click();
-
-  await page.locator('#loginusername').fill('noytest');
-  await page.locator('#loginpassword').fill('noytest123');
-
-  await page.locator('#logInModal button').filter({ hasText: 'Log in' }).click();
+  await login(page, validUser.username, validUser.password);
 
   // Step 3: Verify successful login
-  await expect(page.locator('#nameofuser')).toContainText('Welcome noytest');
+  await expect(page.locator('#nameofuser')).toContainText(`Welcome ${validUser.username}`);
 
   // Step 4: Click Logout
   await page.getByRole('link', { name: 'Log out' }).click();
@@ -125,13 +105,13 @@ test('TC-006 - User should be able to logout', async ({ page }) => {
 test('TC-007 - User should be able to view product details', async ({ page }) => {
 
   // Step 1: Open Demoblaze homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Click Samsung galaxy s6 product
-  await page.getByRole('link', { name: 'Samsung galaxy s6' }).click();
+  // Step 2: Click product link
+  await page.getByRole('link', { name: product.name }).click();
 
   // Step 3: Verify product detail page
-  await expect(page.locator('.name')).toHaveText('Samsung galaxy s6');
+  await expect(page.locator('.name')).toHaveText(product.name);
 
   // Step 4: Verify product price is visible
   await expect(page.locator('.price-container')).toBeVisible();
@@ -141,127 +121,85 @@ test('TC-007 - User should be able to view product details', async ({ page }) =>
 test('TC-008 - User should be able to add product to cart', async ({ page }) => {
 
   // Step 1: Open Demoblaze homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Select Samsung galaxy s6
-  await page.getByRole('link', { name: 'Samsung galaxy s6' }).click();
+  // Step 2, 3, & 4: Select product, add to cart, and handle confirmation alert
+  const { dialogMessage } = await addProductToCart(page, product.name);
 
-  // Step 3: Wait for the confirmation alert
-  page.once('dialog', async dialog => {
-    console.log('Add to cart message:', dialog.message());
-
-    expect(dialog.message()).toBe('Product added');
-
-    await dialog.accept();
-  });
-
-  // Step 4: Click Add to cart
-  await page.getByRole('link', { name: 'Add to cart' }).click();
+  // Verify dialog confirmation message
+  expect(dialogMessage).toBe('Product added');
 
 });
 
 test('TC-009 - User should be able to see added product in cart', async ({ page }) => {
 
   // Step 1: Open Demoblaze homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Select Samsung galaxy s6
-  await page.getByRole('link', { name: 'Samsung galaxy s6' }).click();
-
-  // Step 3: Handle confirmation alert
-  page.once('dialog', async dialog => {
-    console.log('Add to cart message:', dialog.message());
-    await dialog.accept();
-  });
-
-  // Step 4: Add product to cart
-  await page.getByRole('link', { name: 'Add to cart' }).click();
+  // Step 2, 3, & 4: Select product and add to cart
+  const { dialogMessage } = await addProductToCart(page, product.name);
+  expect(dialogMessage).toBe('Product added');
 
   // Step 5: Open Cart page
-  await page.getByRole('link', { name: 'Cart', exact: true }).click();
+  await openCart(page);
 
   // Step 6: Verify product exists in cart
   await expect(page.locator('#tbodyid'))
-    .toContainText('Samsung galaxy s6',  { timeout: 10000 });
+    .toContainText(product.name,  { timeout: 10000 });
 
 });
 
 test('TC-010 - User should be able to remove product from cart', async ({ page }) => {
 
   // Step 1: Open homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Select Samsung galaxy s6
-  await page.getByRole('link', { name: 'Samsung galaxy s6' }).click();
-
-  // Step 3: Wait for add to cart dialog
- const dialogPromise = page.waitForEvent('dialog');
-
- // Step 4: Add product to cart
- await page.getByRole('link', { name: 'Add to cart' }).click();
-
- const dialog = await dialogPromise;
-
- console.log('Add to cart message:', dialog.message());
-
- expect(dialog.message()).toBe('Product added');
-
- await dialog.accept();
+  // Step 2, 3, & 4: Select product and add to cart
+  const { dialogMessage } = await addProductToCart(page, product.name);
+  expect(dialogMessage).toBe('Product added');
 
   // Step 5: Open Cart page
-  await page.getByRole('link', { name: 'Cart', exact: true }).click();
+  await openCart(page);
 
   // Step 6: Verify product exists in cart
   await expect(page.locator('#tbodyid'))
-    .toContainText('Samsung galaxy s6');
+    .toContainText(product.name);
 
   // Step 7: Click Delete
   await page.getByRole('link', { name: 'Delete' }).click();
 
   // Step 8: Verify product is removed
   await expect(page.locator('#tbodyid'))
-    .not.toContainText('Samsung galaxy s6');
+    .not.toContainText(product.name);
 
 });
 
 test('TC-011 - User should be able to complete a purchase', async ({ page }) => {
 
   // Step 1: Open homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Select Samsung galaxy s6
-  await page.getByRole('link', { name: 'Samsung galaxy s6' }).click();
-
-  // Step 3: Add product to cart and verify alert
-const dialogPromise = page.waitForEvent('dialog');
-
-await page.getByRole('link', { name: 'Add to cart' }).click();
-
-const dialog = await dialogPromise;
-
-console.log('Add to cart message:', dialog.message());
-
-expect(dialog.message()).toBe('Product added');
-
-await dialog.accept();
+  // Step 2 & 3: Select product and add to cart
+  const { dialogMessage } = await addProductToCart(page, product.name);
+  expect(dialogMessage).toBe('Product added');
 
   // Step 4: Open Cart page
-  await page.getByRole('link', { name: 'Cart', exact: true }).click();
+  await openCart(page);
 
   // Step 5: Verify product exists in cart
   await expect(page.locator('#tbodyid'))
-    .toContainText('Samsung galaxy s6');
+    .toContainText(product.name);
 
   // Step 6: Click Place Order
   await page.getByRole('button', { name: 'Place Order' }).click();
 
   // Step 7: Fill customer information
-  await page.locator('#name').fill('Nay Test');
-  await page.locator('#country').fill('Indonesia');
-  await page.locator('#city').fill('Jakarta');
-  await page.locator('#card').fill('1234567890123456');
-  await page.locator('#month').fill('December');
-  await page.locator('#year').fill('2026');
+  await page.locator('#name').fill(customerInfo.name);
+  await page.locator('#country').fill(customerInfo.country);
+  await page.locator('#city').fill(customerInfo.city);
+  await page.locator('#card').fill(customerInfo.card);
+  await page.locator('#month').fill(customerInfo.month);
+  await page.locator('#year').fill(customerInfo.year);
 
   // Step 8: Click Purchase
   await page.getByRole('button', { name: 'Purchase' }).click();
@@ -275,30 +213,21 @@ await dialog.accept();
 test('TC-012 - User should be able to see the correct total price in cart', async ({ page }) => {
 
   // Step 1: Open homepage
-  await page.goto('/');
+  await openHomepage(page);
 
-  // Step 2: Select Samsung galaxy s6
-  await page.getByRole('link', { name: 'Samsung galaxy s6' }).click();
-
-  // Step 3: Wait for add to cart dialog
-  const dialogPromise = page.waitForEvent('dialog');
-
-  // Step 4: Add product to cart
-  await page.getByRole('link', { name: 'Add to cart' }).click();
-
-  const dialog = await dialogPromise;
-  expect(dialog.message()).toBe('Product added');
-  await dialog.accept();
+  // Step 2, 3, & 4: Select product and add to cart
+  const { dialogMessage } = await addProductToCart(page, product.name);
+  expect(dialogMessage).toBe('Product added');
 
   // Step 5: Open Cart page
-  await page.getByRole('link', { name: 'Cart', exact: true }).click();
+  await openCart(page);
 
   // Step 6: Verify product exists in cart
   await expect(page.locator('#tbodyid'))
-    .toContainText('Samsung galaxy s6');
+    .toContainText(product.name);
 
   // Step 7: Verify total price
   await expect(page.locator('#totalp'))
-    .toHaveText('360');
+    .toHaveText(product.price);
 
 });
