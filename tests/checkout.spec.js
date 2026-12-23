@@ -168,9 +168,9 @@ test('TC-038 - Submit Checkout with Some Fields Empty', async ({ page }) => {
 
 });
 
-test('TC-039 - Submit Checkout with Very Long Text', async ({ page }) => {
+test('TC-039 - Verify Checkout Rejects Whitespace-Only Name', async ({ page }) => {
 
-  const longText = 'A'.repeat(500);
+  const whitespaceName = '   ';
 
   // Step 1: Add product and navigate to cart
   await addProductToCart(page, product.name);
@@ -180,26 +180,31 @@ test('TC-039 - Submit Checkout with Very Long Text', async ({ page }) => {
   await page.getByRole('button', { name: 'Place Order' }).click();
   await expect(page.locator('#orderModal')).toBeVisible();
 
-  // Step 3: Fill inputs with 500-character strings
-  await page.locator('#name').fill(longText);
-  await page.locator('#country').fill(longText);
-  await page.locator('#city').fill(longText);
+  // Track if any POST /deletecart request is sent
+  let deletecartRequestSent = false;
+  page.on('request', request => {
+    if (request.url().includes('/deletecart') && request.method() === 'POST') {
+      deletecartRequestSent = true;
+    }
+  });
+
+  // Step 3: Fill Name with whitespace only and fill remaining required fields with valid data
+  await page.locator('#name').fill(whitespaceName);
+  await page.locator('#country').fill(customerInfo.country);
+  await page.locator('#city').fill(customerInfo.city);
   await page.locator('#card').fill(customerInfo.card);
   await page.locator('#month').fill(customerInfo.month);
   await page.locator('#year').fill(customerInfo.year);
 
-  // Step 4: Register deletecart API listener
-  const deletecartPromise = page.waitForResponse(
-    response => response.url().includes('/deletecart') && response.request().method() === 'POST'
-  );
-
-  // Step 5: Click Purchase
+  // Step 4: Click Purchase button
   await page.getByRole('button', { name: 'Purchase' }).click();
-  const response = await deletecartPromise;
 
-  // Step 6: Verify API status and purchase confirmation
-  expect(response.status()).toBe(200);
-  await expect(page.locator('.sweet-alert h2')).toHaveText('Thank you for your purchase!');
+  // Step 5: Expected Behavior Validation
+  // Whitespace-only input in the Name field should be treated as invalid.
+  // The purchase must be rejected, the modal must remain open, and no /deletecart request should be sent.
+  expect(deletecartRequestSent).toBe(false);
+  await expect(page.locator('.sweet-alert')).not.toBeVisible();
+  await expect(page.locator('#orderModal')).toBeVisible();
 
 });
 
@@ -227,5 +232,47 @@ test('TC-040 - Close Place Order Modal Without Completing Purchase', async ({ pa
   // Step 4: Verify modal is hidden and no deletecart API call occurred
   await expect(page.locator('#orderModal')).not.toBeVisible();
   expect(deletecartRequestSent).toBe(false);
+
+});
+
+test('TC-052 - Verify Checkout Rejects Excessively Long Input', async ({ page }) => {
+
+  const longName = 'A'.repeat(500);
+  const longCountry = 'B'.repeat(500);
+  const longCity = 'C'.repeat(500);
+
+  // Step 1: Add product and navigate to cart
+  await addProductToCart(page, product.name);
+  await openCart(page);
+
+  // Step 2: Click Place Order button
+  await page.getByRole('button', { name: 'Place Order' }).click();
+  await expect(page.locator('#orderModal')).toBeVisible();
+
+  // Track if any POST /deletecart request is sent
+  let deletecartRequestSent = false;
+  page.on('request', request => {
+    if (request.url().includes('/deletecart') && request.method() === 'POST') {
+      deletecartRequestSent = true;
+    }
+  });
+
+  // Step 3: Fill inputs with 500-character strings and fill remaining fields with valid data
+  await page.locator('#name').fill(longName);
+  await page.locator('#country').fill(longCountry);
+  await page.locator('#city').fill(longCity);
+  await page.locator('#card').fill(customerInfo.card);
+  await page.locator('#month').fill(customerInfo.month);
+  await page.locator('#year').fill(customerInfo.year);
+
+  // Step 4: Click Purchase button
+  await page.getByRole('button', { name: 'Purchase' }).click();
+
+  // Step 5: Expected Behavior Validation
+  // Excessively long inputs (500 characters) in Name, Country, and City fields should be rejected.
+  // The purchase must be rejected, the modal must remain open, and no /deletecart request should be sent.
+  expect(deletecartRequestSent).toBe(false);
+  await expect(page.locator('.sweet-alert')).not.toBeVisible();
+  await expect(page.locator('#orderModal')).toBeVisible();
 
 });

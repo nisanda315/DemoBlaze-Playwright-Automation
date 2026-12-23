@@ -73,3 +73,46 @@ test('TC-006 - User should be able to logout', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
 
 });
+
+test('TC-050 - Verify Login Username and Password Fields Accept Various Characters', async ({ page }) => {
+
+  // Step 1: Open Login modal
+  await page.getByRole('link', { name: 'Log in' }).click();
+  await expect(page.locator('#logInModal')).toBeVisible();
+
+  const usernameInput = page.locator('#loginusername');
+  const passwordInput = page.locator('#loginpassword');
+
+  // Category 1: Alphabetic characters
+  const alphaUser = 'AlphaTestUser';
+  const alphaPass = 'AlphaTestPassword';
+  await usernameInput.fill(alphaUser);
+  await passwordInput.fill(alphaPass);
+  await expect(usernameInput).toHaveValue(alphaUser);
+  await expect(passwordInput).toHaveValue(alphaPass);
+
+  // Category 2: Numeric characters
+  const numericUser = '1234567890';
+  const numericPass = '9876543210';
+  await usernameInput.fill(numericUser);
+  await passwordInput.fill(numericPass);
+  await expect(usernameInput).toHaveValue(numericUser);
+  await expect(passwordInput).toHaveValue(numericPass);
+
+  // Category 3: Special characters
+  const specialUser = '!@#$%^&*()_+-=[]{}|;:,.<>?/';
+  const specialPass = '~`!@#$%^&*()_+-={}[]:";\'<>?,./';
+  await usernameInput.fill(specialUser);
+  await passwordInput.fill(specialPass);
+  await expect(usernameInput).toHaveValue(specialUser);
+  await expect(passwordInput).toHaveValue(specialPass);
+
+  // Category 4: Emojis
+  const emojiUser = '🚀🔥🎉✨';
+  const emojiPass = '🔒🗝️🔑🤖';
+  await usernameInput.fill(emojiUser);
+  await passwordInput.fill(emojiPass);
+  await expect(usernameInput).toHaveValue(emojiUser);
+  await expect(passwordInput).toHaveValue(emojiPass);
+
+});

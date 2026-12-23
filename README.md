@@ -5,7 +5,7 @@
 
 This repository contains an end-to-end (E2E) automated testing suite for the [DemoBlaze](https://www.demoblaze.com/) e-commerce web application built using **Microsoft Playwright**.
 
-The test suite covers 48 automated test cases verifying core web store workflows, including catalog navigation, user authentication, product details, shopping cart management, checkout processes, user registration, contact messaging, and media modal playback.
+The test suite covers 50 automated test cases verifying core web store workflows, including catalog navigation, user authentication, product details, shopping cart management, checkout processes, user registration, contact messaging, and media modal playback.
 
 - **Website Under Test:** [https://www.demoblaze.com/](https://www.demoblaze.com/)
 - **Testing Framework:** Playwright (`@playwright/test` v1.66.1)
@@ -209,15 +209,15 @@ npx playwright show-report
 
 ## 10. Test Coverage and Test Case Summary
 
-The test suite consists of **48 test cases** distributed across 8 feature spec files:
+The test suite consists of **50 test cases** distributed across 8 feature spec files:
 
 | Spec File | Test Cases Included | Module & Scenario Coverage |
 | :--- | :--- | :--- |
 | [`tests/homepage.spec.js`](./tests/homepage.spec.js) | **TC-001, TC-013 – TC-020** *(9 tests)* | Homepage catalog loading, navbar links, category filtering (Phones, Laptops, Monitors), pagination (Next/Previous), and image carousel navigation. |
-| [`tests/auth.spec.js`](./tests/auth.spec.js) | **TC-002 – TC-006** *(5 tests)* | Login modal opening, valid user login, invalid password login, empty credentials login, and user logout. |
+| [`tests/auth.spec.js`](./tests/auth.spec.js) | **TC-002 – TC-006, TC-050** *(6 tests)* | Login modal opening, valid user login, invalid password login, empty credentials login, user logout, and character category acceptance testing. |
 | [`tests/product.spec.js`](./tests/product.spec.js) | **TC-007, TC-027 – TC-029** *(4 tests)* | Product detail page viewing, detailed product info, product image rendering, and adding cross-category products to cart. |
 | [`tests/cart.spec.js`](./tests/cart.spec.js) | **TC-008–010, TC-012, TC-030–033** *(8 tests)* | Add to cart, view cart items, remove cart items, multi-product cart total calculation, duplicate item addition, empty cart verification. |
-| [`tests/checkout.spec.js`](./tests/checkout.spec.js) | **TC-011, TC-035 – TC-040** *(7 tests)* | Place order modal, valid checkout completion, empty field submission validation, long text input handling, modal dismissal. |
+| [`tests/checkout.spec.js`](./tests/checkout.spec.js) | **TC-011, TC-035 – TC-040, TC-052** *(8 tests)* | Place order modal, valid checkout completion, empty field submission validation, modal dismissal, whitespace-only name rejection, and 500-character input rejection. |
 | [`tests/signup.spec.js`](./tests/signup.spec.js) | **TC-021 – TC-026** *(6 tests)* | Sign up modal opening, valid registration, duplicate username validation, empty submission validation, username-only submission, modal dismissal. |
 | [`tests/contact.spec.js`](./tests/contact.spec.js) | **TC-041 – TC-045** *(5 tests)* | Contact modal opening, valid message submission, empty form submission, invalid email format submission, modal dismissal. |
 | [`tests/about-us.spec.js`](./tests/about-us.spec.js) | **TC-046 – TC-049** *(4 tests)* | About us modal opening, video player container & poster visibility, modal dismissal, return to homepage navigation. |
@@ -245,7 +245,7 @@ Summary of the recorded full regression suite execution (configured with `fullyP
 
 | Metric | Count / Status |
 | :--- | :---: |
-| **Total Registered Tests** | **48** |
+| **Total Registered Tests** | **50** |
 | **Passed** | **47** |
 | **Failed** | **1** (Known Application Defect: **TC-018** / **BUG-001**) |
 | **Skipped** | **0** |
